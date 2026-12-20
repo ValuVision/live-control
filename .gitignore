@@ -1,0 +1,10 @@
+client_secret.json
+konta/
+stan.json
+stan_demo.json
+agenda_surowe.json
+.venv/
+__pycache__/
+build/
+dist/
+*.zip

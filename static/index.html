@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Control dla vMix</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0E1014;color:#ECEEF2;font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
+a{color:#8FB2FF}a:hover{color:#B9CFFF}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-bottom:1px solid #2A303B;background:#12151B;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}.brand span{color:#A3ACBA;font-weight:500}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#A3ACBA;padding:10px 16px;border-radius:8px;font:inherit;font-weight:500;cursor:pointer;min-height:44px}
+nav button.on{background:#232A38;color:#ECEEF2;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid #2A303B;border-radius:999px;color:#A3ACBA;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:#7D8696;display:inline-block}
+main{max-width:1360px;margin:0 auto;padding:24px}
+h1{margin:0 0 4px;font-size:24px}h2{margin:0;font-size:16px}
+.muted{color:#A3ACBA}.small{font-size:12px}.mono{font-family:Consolas,"JetBrains Mono",monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}
+.card{background:#161920;border:1px solid #2A303B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+label.f{display:flex;flex-direction:column;gap:5px;color:#A3ACBA;font-size:13px}
+input,select,textarea{background:#0E1014;border:1px solid #2A303B;border-radius:8px;color:#ECEEF2;font:inherit;padding:9px 11px;min-height:40px}
+textarea{min-height:56px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#3B6FE0}
+button.b{min-height:42px;padding:0 16px;border-radius:8px;border:1px solid #2A303B;background:#1C2029;color:#ECEEF2;font:inherit;font-weight:600;cursor:pointer}
+button.b:hover:not(:disabled){border-color:#3B4556}
+button.p{background:#3B6FE0;border-color:#3B6FE0;color:#fff}
+button.danger{background:#D93036;border-color:#D93036;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.p-new{background:#14284D;color:#8FB2FF}.p-chg{background:#3A2A0C;color:#F5B84A}.p-rem{background:#3A1416;color:#FF8A8E}.p-same{background:#232832;color:#A3ACBA}
+.p-live{background:#D93036;color:#fff}.p-test{background:#3A2A0C;color:#F5B84A}.p-done{background:#232832;color:#A3ACBA}.p-plan{background:#14284D;color:#8FB2FF}.p-ok{background:#12321F;color:#3DD68C}
+.tablebox{background:#161920;border:1px solid #2A303B;border-radius:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1100px}
+th{padding:10px 10px;text-align:left;font-size:11px;color:#A3ACBA;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+td{padding:10px;border-top:1px solid #2A303B;vertical-align:top}
+tr.dim td{opacity:.55}
+.thumb{width:128px;height:72px;border-radius:6px;object-fit:cover;background:#232832;display:block}
+.notice{border-radius:12px;padding:12px 16px;line-height:1.5}
+.n-warn{background:#2B2210;border:1px solid #5A4512;color:#F5D594}.n-ok{background:#12321F;border:1px solid #1F5A38;color:#BFF2D6}.n-err{background:#2A1214;border:1px solid #6B2427;color:#F2C5C7}.n-info{background:#14203A;border:1px solid #23396A;color:#C9D8FF}
+.ctl{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.list{flex:1 1 300px;max-width:400px;display:flex;flex-direction:column;gap:6px}
+.list button{text-align:left;min-height:58px;padding:10px 12px;border-radius:10px;border:1px solid #2A303B;background:transparent;color:#ECEEF2;font:inherit;display:flex;gap:10px;align-items:center;cursor:pointer}
+.list button.sel{background:#1E2533;border-color:#3B6FE0}
+.panel{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.pv{aspect-ratio:16/9;border-radius:12px;background:#12151B;border:2px solid #2A303B;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:#A3ACBA;padding:0}
+.pv iframe{width:100%;height:100%;border:0}
+.pvlabel{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;color:#fff;z-index:2}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tile{background:#161920;border:1px solid #2A303B;border-radius:12px;padding:12px 14px}
+.tile .k{color:#A3ACBA;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tile .v{margin-top:4px;font-size:17px;font-weight:700}
+.start{min-height:84px;border-radius:12px;font-size:20px;font-weight:700;border:2px solid #2A303B;background:#1A1E26;color:#7D8696;cursor:pointer;font-family:inherit}
+.start.on{background:#17804E;border-color:#3DD68C;color:#fff}
+.stop{min-height:54px;border-radius:10px;font-size:16px;font-weight:700;border:1px solid #2A303B;background:#1A1E26;color:#7D8696;cursor:pointer;font-family:inherit}
+.stop.on{background:#D93036;border-color:#D93036;color:#fff}
+#toast{position:fixed;right:20px;bottom:20px;max-width:460px;z-index:20;display:flex;flex-direction:column;gap:8px}
+.logline{font-family:Consolas,monospace;font-size:12px;color:#A3ACBA}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E5484D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>
+    Live Control <span>dla vMix</span> <span id="verBadge" class="small muted"></span> <span id="demoBadge" class="pill p-chg hide">TRYB DEMO</span>
+  </div>
+  <nav>
+    <button data-tab="conn">1. Połączenie</button>
+    <button data-tab="agenda">2. Agenda</button>
+    <button data-tab="control">3. Sterowanie</button>
+  </nav>
+  <div class="row">
+    <label class="chip"><span class="dot" id="chDot"></span><select id="chSel" aria-label="Aktywny kanał" style="background:transparent;border:0;min-height:0;padding:0;color:#ECEEF2"></select></label>
+  </div>
+</header>
+<div id="updBar"></div>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = null, tab = localStorage.getItem('lc_tab') || 'conn', sel = null, ctl = null, pollT = null, stream = null, showKey = false;
+let draftEdits = {}, syncResults = null, busy = '', lastEmbed = '';
+const LIFE = {created:['Utworzona','p-plan'],ready:['Zaplanowana','p-plan'],testStarting:['Uruchamiam podgląd…','p-test'],testing:['Podgląd','p-test'],liveStarting:['Startuję…','p-live'],live:['NA ŻYWO','p-live'],complete:['Zakończona','p-done'],revoked:['Anulowana','p-done'],deleted:['Usunięta na YT','p-rem']};
+const CHG = {new:['Nowy','p-new'],changed:['Zmieniony','p-chg'],removed:['Usunięty ze strony','p-rem'],same:['Bez zmian','p-same']};
+const DAYS = ['nd.','pon.','wt.','śr.','czw.','pt.','sob.'];
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  let j; try { j = await r.json(); } catch { throw new Error('Serwer nie odpowiada poprawnie'); }
+  if (!j.ok) throw new Error(j.error || 'Błąd');
+  return j;
+}
+function toast(msg, kind = 'info', ms = 6000) {
+  const d = document.createElement('div'); d.className = 'notice n-' + kind; d.textContent = msg;
+  $('#toast').appendChild(d); setTimeout(() => d.remove(), ms);
+}
+function fmtDate(d) { if (!d) return '—'; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : `${DAYS[x.getDay()]} ${String(x.getDate()).padStart(2,'0')}.${String(x.getMonth()+1).padStart(2,'0')}`; }
+function lifePill(l) { const p = LIFE[l] || [l || '—', 'p-same']; return `<span class="pill ${p[1]}">${esc(p[0])}</span>`; }
+
+
+let updDismissed = sessionStorage.getItem('lc_upd_dismiss') || '';
+function renderUpdate() {
+  const u = S.update || {}, bar = $('#updBar');
+  if (u.applying) { bar.innerHTML = `<div class="notice n-info" style="margin:12px 24px 0">Aktualizuję do wersji ${esc(u.latest)}… Aplikacja uruchomi się ponownie, a ta strona odświeży się sama.</div>`; return; }
+  if (!u.available || updDismissed === u.latest) { bar.innerHTML = ''; return; }
+  bar.innerHTML = `<div class="notice n-info" style="margin:12px 24px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+    <div><b>Dostępna nowa wersja ${esc(u.latest)}</b> (masz ${esc(S.version)}). Zaktualizować teraz?${u.notes ? `<details><summary class="small" style="cursor:pointer">co nowego</summary><div class="small" style="white-space:pre-line;margin-top:6px">${esc(u.notes)}</div></details>` : ''}</div>
+    <div class="row"><button class="b" id="updLater">Później</button><button class="b p" id="updNow">Zaktualizuj teraz</button></div></div>`;
+  $('#updLater').onclick = () => { updDismissed = u.latest; sessionStorage.setItem('lc_upd_dismiss', u.latest); renderUpdate(); };
+  $('#updNow').onclick = async () => {
+    if (!confirm(`Zaktualizować do wersji ${u.latest}?\n\nAplikacja zamknie się na kilka sekund i uruchomi ponownie. Agenda, okna transmisji i logowania zostaną zachowane.`)) return;
+    try { await api('/api/update/apply', {}); }
+    catch (e) { if (/na żywo/.test(e.message) && confirm(e.message + '\n\nMimo to zaktualizować? (vMix dalej nadaje, transmisja na YouTube trwa)')) { try { await api('/api/update/apply', {force: true}); } catch (x) { return toast(x.message, 'err', 10000); } } else { return toast(e.message, 'err', 10000); } }
+    S.update.applying = true; renderUpdate(); stopPoll();
+    const t0 = Date.now(); await new Promise(r => setTimeout(r, 4000));
+    const wait = async () => { try { const r = await fetch('/api/state'); if (r.ok) return location.reload(); } catch {} if (Date.now() - t0 < 180000) setTimeout(wait, 2000); else toast('Aplikacja nie wróciła – uruchom LiveControl.exe ręcznie.', 'err', 30000); };
+    wait();
+  };
+}
+
+async function load() {
+  S = await api('/api/state');
+  $('#demoBadge').classList.toggle('hide', !S.demo);
+  $('#verBadge').textContent = 'v' + S.version;
+  renderUpdate();
+  const cs = $('#chSel');
+  cs.innerHTML = S.channels.length ? S.channels.map(c => `<option value="${esc(c.id)}" ${c.id === S.active_channel ? 'selected' : ''}>${esc(c.title)}</option>`).join('') : '<option>Brak kanału</option>';
+  $('#chDot').style.background = S.active_channel ? '#3DD68C' : '#F5A524';
+  render();
+}
+$('#chSel').onchange = async e => { try { await api('/api/channels/active', {id: e.target.value}); sel = null; ctl = null; stream = null; await load(); } catch (x) { toast(x.message, 'err'); } };
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { tab = b.dataset.tab; localStorage.setItem('lc_tab', tab); render(); if (tab === 'conn') loadStream(); });
+
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab !== 'control') { stopPoll(); pvKey = ''; }
+  ({conn: renderConn, agenda: renderAgenda, control: renderControl})[tab]();
+}
+
+/* ---------------------------------------------------------------- 1. Połączenie */
+async function loadStream() {
+  if (!S || !S.active_channel) return;
+  const ch = S.channels.find(c => c.id === S.active_channel);
+  if (!ch || !ch.stream_id) { stream = null; if (tab === 'conn') renderConn(); return; }
+  try { stream = (await api('/api/stream')).stream; } catch (e) { toast(e.message, 'err'); }
+  if (tab === 'conn') renderConn();
+}
+function renderConn() {
+  const st = S.settings, ch = S.channels.find(c => c.id === S.active_channel);
+  $('#main').innerHTML = `
+  <h1>Połączenie i stały klucz dla vMix</h1>
+  <p class="muted" style="margin:0 0 20px">Ustawiasz raz. Wszystkie transmisje z agendy są podpinane pod ten sam klucz, więc w vMix nic nie zmieniasz.</p>
+  ${S.client_secret ? '' : `<div class="notice n-warn" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><b>Brak klucza Google (client_secret.json).</b> Pobierz go z Google Cloud (Klienci → Aplikacja komputerowa → Pobierz JSON) i wskaż tutaj.</div><label class="b p" style="display:inline-flex;align-items:center;cursor:pointer">Wybierz plik JSON…<input type="file" id="csFile" accept=".json,application/json" style="display:none"></label></div>`}
+  <div class="grid">
+    <section class="card">
+      <div class="row between"><h2>Kanały YouTube</h2><span class="muted small">limit API dziś: ${S.quota_used} / 10 000</span></div>
+      ${S.channels.length ? S.channels.map(c => `
+        <div class="row between" style="padding:10px 12px;border:1px solid ${c.id === S.active_channel ? '#3B6FE0' : '#2A303B'};border-radius:10px">
+          <label class="row" style="cursor:pointer"><input type="radio" name="ch" value="${esc(c.id)}" ${c.id === S.active_channel ? 'checked' : ''}> <b>${esc(c.title)}</b></label>
+          <button class="b" data-rm="${esc(c.id)}">Usuń</button>
+        </div>`).join('') : '<div class="muted">Nie dodano jeszcze żadnego kanału.</div>'}
+      <div class="row"><button class="b p" id="addCh" ${busy ? 'disabled' : ''}>${busy === 'login' ? 'Czekam na logowanie w przeglądarce…' : '+ Dodaj / zaloguj kanał'}</button></div>
+      <div class="muted small">Otworzy się logowanie Google. Wybierz konto, a jeśli kanał jest na <b>koncie marki</b> – wybierz je na ekranie wyboru kanału. Możesz dodać kilka kanałów i przełączać je w prawym górnym rogu.</div>
+    </section>
+    <section class="card">
+      <div class="row between"><h2>Stały klucz dla vMix</h2>${stream ? `<span class="pill ${stream.status === 'active' ? 'p-ok' : 'p-same'}">${stream.status === 'active' ? 'vMix nadaje' : 'brak sygnału'}</span>` : ''}</div>
+      ${!ch ? '<div class="muted">Najpierw dodaj kanał.</div>' : `
+      <div class="row"><button class="b" id="loadStreams">Wybierz istniejący klucz z kanału</button><button class="b" id="newStream">+ Utwórz nowy stały klucz</button></div>
+      <div id="streamPick"></div>
+      ${stream ? `
+        <label class="f">Serwer (URL)<div class="row"><input class="mono" style="flex:1" readonly value="${esc(stream.address)}"><button class="b" data-copy="${esc(stream.address)}">Kopiuj</button></div></label>
+        <label class="f">Klucz streamu<div class="row"><input class="mono" style="flex:1" readonly value="${showKey ? esc(stream.key) : '••••-••••-••••-••••'}"><button class="b" id="showKey">${showKey ? 'Ukryj' : 'Pokaż'}</button><button class="b" data-copy="${esc(stream.key)}">Kopiuj</button></div></label>
+        <div class="notice n-info small">W vMix: <b>Settings → Stream → Destination: Custom RTMP Server</b> → wklej URL i klucz → Save. Klucz: „${esc(stream.title)}”, rozdzielczość: ${esc(stream.resolution)}.</div>`
+      : (ch.stream_id ? '<div class="muted">Wczytuję klucz…</div>' : '<div class="notice n-warn">Wybierz albo utwórz stały klucz.</div>')}`}
+    </section>
+  </div>
+  <section class="card" style="margin-top:18px">
+    <h2>Ustawienia</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <label class="f">Adres strony z agendą<input id="s_agenda_url" value="${esc(st.agenda_url)}"></label>
+      <label class="f">Folder z grafikami (miniatury)<input id="s_graphics_folder" class="mono" value="${esc(st.graphics_folder)}"></label>
+      <label class="f">Widoczność nowych transmisji<select id="s_privacy">${[['public','Publiczna'],['unlisted','Niepubliczna'],['private','Prywatna']].map(([v,l]) => `<option value="${v}" ${st.privacy === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f">Opóźnienie<select id="s_latency">${[['normal','Normalne'],['low','Niskie'],['ultraLow','Bardzo niskie']].map(([v,l]) => `<option value="${v}" ${st.latency === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f">Przedrostek tytułu (opcjonalnie)<input id="s_title_prefix" value="${esc(st.title_prefix)}" placeholder="np. Leaders Forum 2027 | "></label>
+      <label class="f">Sprawdzanie podglądu co (s)<input id="s_poll_seconds" type="number" min="3" max="120" value="${esc(st.poll_seconds)}"></label>
+    </div>
+    <label class="f">Stopka opisu każdej transmisji (opcjonalnie)<textarea id="s_description_footer" rows="2">${esc(st.description_footer)}</textarea></label>
+    <div class="row"><button class="b p" id="saveSet">Zapisz ustawienia</button><span class="muted small">Szablon tła miniatur: ${S.template ? `<b>${esc(S.template)}</b>` : 'brak – wrzuć do folderu grafik plik <b>szablon.jpg</b> (1280×720), a tytuły zostaną nałożone na niego'}</span></div>
+  </section>
+  <section class="card" style="margin-top:18px"><div class="row between"><h2>Program</h2><button class="b" id="updCheck">Sprawdź aktualizacje</button></div>
+    <div class="muted small">Wersja ${esc(S.version)} · dane (agenda, logowania, klucz Google): <span class="mono">${esc(S.data_dir)}</span>${S.update && S.update.error ? ' · ' + esc(S.update.error) : (S.update && S.update.checked && !S.update.available ? ' · masz najnowszą wersję' : '')}</div></section>
+  <section class="card" style="margin-top:18px"><h2>Dziennik</h2>${S.log.length ? S.log.map(l => `<div class="logline">${esc(l.t)}  ${esc(l.m)}</div>`).join('') : '<div class="muted">—</div>'}</section>`;
+
+  const cf = $('#csFile'); if (cf) cf.onchange = async () => {
+    const fd = new FormData(); fd.append('file', cf.files[0]);
+    try { const r = await (await fetch('/api/client_secret', {method: 'POST', body: fd})).json(); if (!r.ok) throw new Error(r.error); toast('Klucz Google zapisany – możesz dodać kanał', 'ok'); await load(); } catch (e) { toast(e.message, 'err', 12000); }
+  };
+  document.querySelectorAll('input[name=ch]').forEach(r => r.onchange = () => { $('#chSel').value = r.value; $('#chSel').onchange({target: r}); });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { if (!confirm('Usunąć kanał z aplikacji? (Na YouTube nic się nie zmieni)')) return; await api('/api/channels/remove', {id: b.dataset.rm}); await load(); });
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('Skopiowano', 'ok', 2000); });
+  const ac = $('#addCh'); if (ac) ac.onclick = async () => { busy = 'login'; renderConn(); try { const r = await api('/api/channels/add', {}); toast('Zalogowano: ' + r.channel.title, 'ok'); } catch (e) { toast(e.message, 'err', 10000); } busy = ''; stream = null; await load(); loadStream(); };
+  const sk = $('#showKey'); if (sk) sk.onclick = () => { showKey = !showKey; renderConn(); };
+  const ls = $('#loadStreams'); if (ls) ls.onclick = async () => {
+    try {
+      const r = await api('/api/streams');
+      $('#streamPick').innerHTML = r.streams.length ? `<div class="row"><select id="spSel" style="flex:1">${r.streams.map(s => `<option value="${esc(s.id)}">${esc(s.title)}${s.reusable ? '' : ' (jednorazowy)'}</option>`).join('')}</select><button class="b p" id="spUse">Użyj</button></div>` : '<div class="muted">Na kanale nie ma kluczy – utwórz nowy.</div>';
+      const u = $('#spUse'); if (u) u.onclick = async () => { try { stream = (await api('/api/stream', {id: $('#spSel').value})).stream; await load(); } catch (e) { toast(e.message, 'err'); } };
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  const ns = $('#newStream'); if (ns) ns.onclick = async () => { try { stream = (await api('/api/stream', {create: true})).stream; toast('Utworzono nowy klucz – wpisz go w vMix', 'ok'); await load(); } catch (e) { toast(e.message, 'err'); } };
+  $('#updCheck').onclick = async () => { try { const r = await api('/api/update/check', {}); S.update = r.update; updDismissed = ''; sessionStorage.removeItem('lc_upd_dismiss'); renderUpdate(); renderConn(); if (!r.update.available) toast(r.update.error || 'Masz najnowszą wersję', r.update.error ? 'err' : 'ok'); } catch (e) { toast(e.message, 'err'); } };
+  $('#saveSet').onclick = async () => {
+    const b = {}; ['agenda_url','graphics_folder','privacy','latency','title_prefix','poll_seconds','description_footer'].forEach(k => b[k] = $('#s_' + k).value);
+    try { await api('/api/settings', b); toast('Zapisano', 'ok', 2000); await load(); } catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+/* ---------------------------------------------------------------- 2. Agenda */
+function graphicOptions(cur) {
+  return `<option value="">— generowana z tytułu —</option>` + S.graphics.filter(g => !/^(szablon|template|tlo|background)\./i.test(g)).map(g => `<option ${g === cur ? 'selected' : ''}>${esc(g)}</option>`).join('');
+}
+function renderAgenda() {
+  const d = S.draft;
+  const head = `
+  <div class="row between" style="margin-bottom:16px;align-items:flex-end">
+    <div><h1>Agenda → okna transmisji</h1>
+      <div class="muted">Źródło: <span class="mono">${esc(S.settings.agenda_url)}</span>${S.approved_at ? ' · zatwierdzono: ' + esc(S.approved_at.replace('T', ' ')) : ''}</div></div>
+    <button class="b" id="refresh" ${busy ? 'disabled' : ''}>${busy === 'agenda' ? 'Pobieram… (do minuty)' : '⟳ Odśwież agendę ze strony'}</button>
+  </div>`;
+  if (d) return renderDraft(head, d);
+  const cid = S.active_channel;
+  const items = S.items;
+  const toSync = items.filter(i => i.needs_sync).length;
+  $('#main').innerHTML = head + (items.length ? `
+  <div class="tablebox"><table>
+    <thead><tr><th style="width:60px">Transm.</th><th style="width:120px">Data</th><th style="width:110px">Godziny</th><th>Tytuł</th><th style="width:150px">Sala</th><th style="width:150px">Miniatura</th><th style="width:220px">Okno na YouTube</th></tr></thead>
+    <tbody>${items.map(i => `<tr class="${i.include && !i.removed ? '' : 'dim'}">
+      <td><input type="checkbox" data-inc="${esc(i.key)}" ${i.include ? 'checked' : ''} ${i.removed ? 'disabled' : ''} aria-label="Transmitować"></td>
+      <td>${fmtDate(i.date)}</td><td class="mono">${esc(i.start || '?')}${i.end ? '–' + esc(i.end) : ''}</td>
+      <td><b>${esc(i.title)}</b>${i.removed ? ' <span class="pill p-rem">usunięty ze strony</span>' : ''}<div class="muted small">${esc((i.speakers || []).join(', '))}</div></td>
+      <td class="muted">${esc(i.room)}</td>
+      <td><img class="thumb" loading="lazy" src="/api/thumb/${encodeURIComponent(i.key)}?file=${encodeURIComponent(i.thumb_file || '')}" alt=""></td>
+      <td>${!cid ? '<span class="muted">brak kanału</span>' : i.broadcast ? lifePill(i.broadcast.life) + (i.needs_sync ? ' <span class="pill p-chg">do aktualizacji</span>' : '') + (i.broadcast.thumb_error ? `<div class="small" style="color:#FF8A8E;margin-top:6px">Miniatura nie przeszła: ${esc(i.broadcast.thumb_error)}</div>` : i.broadcast.thumb_at ? `<div class="small" style="color:#3DD68C;margin-top:6px">Miniatura wysłana ✓ ${esc(i.broadcast.thumb_at)}${i.broadcast.thumb_url ? ` · <a href="${esc(i.broadcast.thumb_url)}" target="_blank">jak widzi ją YouTube</a>` : ''}</div>` : '<div class="small muted" style="margin-top:6px">Miniatura: jeszcze nie wysłana</div>') + `<div class="small" style="margin-top:6px"><a href="https://studio.youtube.com/video/${esc(i.broadcast.id)}/livestreaming" target="_blank">Studio ↗</a>${i.removed || !i.include ? ` · <a href="#" data-del="${esc(i.key)}">usuń okno</a>` : ''}</div>` : (i.include && !i.removed ? '<span class="pill p-new">do utworzenia</span>' : '<span class="muted">—</span>')}</td>
+    </tr>`).join('')}</tbody></table></div>
+  <section class="card" style="margin-top:16px">
+    <div class="row between">
+      <div><b>Okna transmisji na kanale: ${esc((S.channels.find(c => c.id === cid) || {}).title || '—')}</b>
+        <div class="muted small">Do utworzenia/aktualizacji: ${toSync}. Szacunkowy koszt: ok. ${toSync * 150} jednostek z dziennego limitu 10 000 (zużyto dziś ${S.quota_used}).</div></div>
+      <div class="row"><button class="b" id="refreshYT">Odśwież statusy z YouTube</button><button class="b" id="resendThumbs" ${busy ? 'disabled' : ''}>Wyślij miniatury ponownie</button><button class="b p" id="sync" ${!toSync || busy ? 'disabled' : ''}>${busy === 'sync' ? 'Tworzę okna…' : `Utwórz / zaktualizuj okna (${toSync})`}</button></div>
+    </div>
+    ${syncResults ? `<div style="display:flex;flex-direction:column;gap:4px">${syncResults.map(r => `<div class="small"><span class="pill ${r.status === 'błąd' ? 'p-rem' : r.status === 'pominięto' || r.status === 'bez zmian' ? 'p-same' : 'p-ok'}">${esc(r.status)}</span> ${esc(r.title)} <span class="muted">${esc(r.msg || '')}</span></div>`).join('')}</div>` : ''}
+  </section>` : `<div class="notice n-info">Nie ma jeszcze zatwierdzonej agendy. Kliknij „Odśwież agendę ze strony”.</div>`);
+  $('#refresh').onclick = doRefresh;
+  document.querySelectorAll('[data-inc]').forEach(c => c.onchange = async () => { await api('/api/item/' + encodeURIComponent(c.dataset.inc), {include: c.checked}); await load(); });
+  document.querySelectorAll('[data-del]').forEach(a => a.onclick = async e => { e.preventDefault(); if (!confirm('Usunąć to okno transmisji z YouTube? Tego nie da się cofnąć.')) return; try { await api('/api/broadcasts/' + encodeURIComponent(a.dataset.del) + '/delete', {}); toast('Usunięto', 'ok'); await load(); } catch (x) { toast(x.message, 'err'); } });
+  const ry = $('#refreshYT'); if (ry) ry.onclick = async () => { try { await api('/api/broadcasts/refresh', {}); await load(); } catch (x) { toast(x.message, 'err'); } };
+  const rt = $('#resendThumbs'); if (rt) rt.onclick = async () => {
+    busy = 'thumbs'; renderAgenda();
+    try { syncResults = (await api('/api/broadcasts/thumbs', {})).results; const bad = syncResults.filter(r => r.status === 'błąd').length; toast(bad ? `Miniatury: ${bad} błędów – szczegóły w tabeli` : 'Miniatury wysłane', bad ? 'err' : 'ok', 8000); } catch (x) { toast(x.message, 'err', 10000); }
+    busy = ''; await load();
+  };
+  const sy = $('#sync'); if (sy) sy.onclick = async () => {
+    busy = 'sync'; renderAgenda();
+    try { syncResults = (await api('/api/broadcasts/sync', {})).results; toast('Gotowe – sprawdź wyniki pod tabelą', 'ok'); } catch (x) { toast(x.message, 'err', 10000); }
+    busy = ''; await load();
+  };
+}
+async function doRefresh() {
+  busy = 'agenda'; renderAgenda();
+  try { const r = await api('/api/agenda/refresh', {}); draftEdits = {}; toast('Pobrano agendę', 'ok', 3000); } catch (e) { toast(e.message, 'err', 15000); }
+  busy = ''; await load();
+}
+function renderDraft(head, d) {
+  const rows = d.items;
+  const cnt = {}; rows.forEach(r => cnt[r.change] = (cnt[r.change] || 0) + 1);
+  const days = [...new Set(rows.map(r => r.date || ''))].sort();
+  const rooms = [...new Set(rows.map(r => r.room || ''))].filter(Boolean).sort();
+  const v = (r, f) => (draftEdits[r.key] && f in draftEdits[r.key]) ? draftEdits[r.key][f] : r[f];
+  $('#main').innerHTML = head + `
+  <div class="row" style="margin-bottom:12px">
+    <span class="muted">Pobrano ${esc(d.fetched_at.replace('T', ' '))} (${esc(d.how)}). Zmiany od ostatniego zatwierdzenia:</span>
+    ${Object.entries(CHG).filter(([k]) => cnt[k]).map(([k, p]) => `<span class="pill ${p[1]}">${cnt[k]} × ${p[0].toLowerCase()}</span>`).join(' ')}
+  </div>
+  <div class="row" style="margin-bottom:12px">
+    <span class="muted">Zaznacz:</span>
+    <select id="dayF"><option value="">wszystkie dni</option>${days.map(x => `<option value="${esc(x)}">${fmtDate(x)}</option>`).join('')}</select>
+    ${rooms.length ? `<select id="roomF"><option value="">wszystkie sale</option>${rooms.map(x => `<option>${esc(x)}</option>`).join('')}</select>` : ''}
+    <button class="b" id="selOnly">Tylko te do transmisji</button><button class="b" id="selAll">Wszystkie</button>
+  </div>
+  <div class="tablebox"><table>
+    <thead><tr><th style="width:56px">Transm.</th><th style="width:110px">Zmiana</th><th style="width:150px">Data</th><th style="width:130px">Godziny</th><th>Tytuł · prelegenci · opis</th><th style="width:170px">Miniatura</th></tr></thead>
+    <tbody>${rows.map(r => `<tr class="${v(r, 'include') ? '' : 'dim'}" data-key="${esc(r.key)}">
+      <td><input type="checkbox" data-f="include" ${v(r, 'include') ? 'checked' : ''} aria-label="Transmitować"></td>
+      <td><span class="pill ${CHG[r.change][1]}">${CHG[r.change][0]}</span>${r.changed_fields && r.changed_fields.length ? `<div class="muted small" style="margin-top:4px">${r.changed_fields.map(f => esc(f) + ': ' + esc((r.old || {})[f] || '—')).join('<br>')}</div>` : ''}</td>
+      <td><input type="date" data-f="date" value="${esc(v(r, 'date'))}" style="width:140px"><div class="muted small">${esc(r.room || '')}</div></td>
+      <td><div style="display:flex;flex-direction:column;gap:4px"><input type="time" data-f="start" value="${esc(v(r, 'start'))}" style="width:112px"><input type="time" data-f="end" value="${esc(v(r, 'end'))}" style="width:112px"></div></td>
+      <td><input data-f="title" value="${esc(v(r, 'title'))}" style="width:100%;font-weight:600"><div class="muted small" style="margin:4px 0">${esc((r.speakers || []).join(', '))}</div><details><summary class="muted small" style="cursor:pointer">opis</summary><textarea data-f="description" rows="3" style="width:100%">${esc(v(r, 'description'))}</textarea></details></td>
+      <td><img class="thumb" data-img src="/api/thumb/${encodeURIComponent(r.key)}?file=${encodeURIComponent(v(r, 'thumb_file') || '')}" alt=""><select data-f="thumb_file" style="width:128px;margin-top:6px;font-size:12px;min-height:32px;padding:4px">${graphicOptions(v(r, 'thumb_file'))}</select></td>
+    </tr>`).join('')}</tbody></table></div>
+  <section class="card" style="margin-top:16px">
+    <div class="row between">
+      <label class="row" style="cursor:pointer;min-height:44px"><input type="checkbox" id="okCheck"> Sprawdziłem – agenda jest aktualna</label>
+      <div class="row"><button class="b" id="discard">Odrzuć pobraną wersję</button><button class="b p" id="approve" disabled>Zatwierdź agendę</button></div>
+    </div>
+    <div class="muted small">Bez zatwierdzenia aplikacja nie zmienia niczego na YouTube. Po zatwierdzeniu utworzysz okna jednym przyciskiem. Punkty usunięte ze strony nie znikają z YouTube bez Twojej decyzji.</div>
+  </section>`;
+  $('#refresh').onclick = doRefresh;
+  document.querySelectorAll('tr[data-key]').forEach(tr => {
+    const key = tr.dataset.key;
+    tr.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => {
+      const f = inp.dataset.f; draftEdits[key] = draftEdits[key] || {};
+      draftEdits[key][f] = inp.type === 'checkbox' ? inp.checked : inp.value;
+      if (f === 'include') tr.classList.toggle('dim', !inp.checked);
+      if (f === 'thumb_file' || f === 'title' || f === 'start' || f === 'date') {
+        const it = rows.find(x => x.key === key);
+        tr.querySelector('[data-img]').src = `/api/thumb/${encodeURIComponent(key)}?file=${encodeURIComponent(v(it, 'thumb_file') || '')}&t=${Date.now()}`;
+      }
+    });
+  });
+  const mark = fn => { rows.forEach(r => { draftEdits[r.key] = draftEdits[r.key] || {}; draftEdits[r.key].include = fn(r); }); renderAgenda(); };
+  $('#selOnly').onclick = () => { const dy = $('#dayF').value, rm = $('#roomF') ? $('#roomF').value : ''; mark(r => r.change !== 'removed' && (!dy || r.date === dy) && (!rm || r.room === rm)); };
+  $('#selAll').onclick = () => mark(r => r.change !== 'removed');
+  $('#okCheck').onchange = e => $('#approve').disabled = !e.target.checked;
+  $('#discard').onclick = async () => { if (!confirm('Odrzucić pobraną wersję agendy?')) return; await api('/api/agenda/discard', {}); draftEdits = {}; await load(); };
+  $('#approve').onclick = async () => {
+    const items = rows.map(r => { const o = {key: r.key}; ['include','title','date','start','end','description','thumb_file','room','category','speakers'].forEach(f => o[f] = v(r, f)); return o; });
+    try { await api('/api/agenda/approve', {items}); draftEdits = {}; syncResults = null; toast('Agenda zatwierdzona – teraz utwórz okna transmisji', 'ok'); await load(); } catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+/* ---------------------------------------------------------------- 3. Sterowanie */
+function stopPoll() { if (pollT) { clearTimeout(pollT); pollT = null; } }
+function schedulePoll() {
+  stopPoll();
+  if (!ctl || tab !== 'control') return;
+  const l = ctl.broadcast.life;
+  const active = ctl.preview_requested || ['testStarting','testing','liveStarting','live'].includes(l);
+  if (!active || l === 'complete') return;
+  const s = Math.max(3, +S.settings.poll_seconds || 10) * (l === 'live' ? 2 : 1);
+  pollT = setTimeout(async () => { await fetchCtl(); }, (['testStarting','liveStarting'].includes(l) ? 3 : s) * 1000);
+}
+async function fetchCtl(action) {
+  if (!sel) return;
+  try {
+    const r = action ? await api(`/api/control/${encodeURIComponent(sel)}/${action}`, {}) : await api(`/api/control/${encodeURIComponent(sel)}`);
+    ctl = r.status;
+  } catch (e) { toast(e.message, 'err', 10000); }
+  if (tab === 'control') renderControl();
+  schedulePoll();
+}
+
+/* Podgląd: własny odtwarzacz bez kontrolek YouTube – startuje sam (wyciszony), tylko dźwięk i pauza */
+let pvMuted = true, pvUserPaused = false, ytPlayer = null, ytKick = null;
+function loadYTApi() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  if (!window.__ytApi) window.__ytApi = new Promise(res => {
+    window.onYouTubeIframeAPIReady = res;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  });
+  return window.__ytApi;
+}
+function playerHtml(bc) {
+  if (S.demo) return `<div style="width:100%;height:100%;position:relative">${bc.embed}${playerBar()}</div>`;
+  let src = (bc.embed.match(/src=["']([^"']+)["']/) || [])[1] || `https://www.youtube.com/embed/${bc.id}?livemonitor=1`;
+  if (src.startsWith('//')) src = 'https:' + src;
+  const u = new URL(src);
+  const p = {autoplay: 1, mute: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, playsinline: 1, enablejsapi: 1, origin: location.origin};
+  if (!u.searchParams.has('livemonitor')) p.livemonitor = 1;
+  Object.entries(p).forEach(([k, v]) => u.searchParams.set(k, v));
+  pvMuted = true; pvUserPaused = false;
+  return `<div style="width:100%;height:100%;position:relative;background:#000">
+    <iframe id="ytp" src="${esc(u.toString())}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;pointer-events:none" title="Podgląd transmisji"></iframe>
+    <div style="position:absolute;inset:0" aria-hidden="true"></div>
+    <div id="pvWait" style="position:absolute;left:12px;bottom:14px;color:#C9D2E0;font-size:12px;background:rgba(14,16,20,.7);padding:4px 8px;border-radius:6px">Uruchamiam obraz…</div>${playerBar()}</div>`;
+}
+function playerBar() {
+  const ic = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  window.__ic = {play: ic('<path d="M7 4l13 8-13 8z" fill="currentColor"/>'), pause: ic('<path d="M7 4v16M17 4v16"/>'),
+    on: ic('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'), off: ic('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>')};
+  const bs = 'width:44px;height:44px;border-radius:50%;border:0;background:rgba(14,16,20,.75);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  return `<div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px;z-index:3">
+    <button id="pvPlay" style="${bs}" aria-label="Pauza">${window.__ic.pause}</button>
+    <button id="pvMute" style="${bs}" aria-label="Włącz dźwięk">${window.__ic.off}</button></div>`;
+}
+function setPlayIcon(playing) { const pb = $('#pvPlay'); if (pb) { pb.innerHTML = playing ? window.__ic.pause : window.__ic.play; pb.setAttribute('aria-label', playing ? 'Pauza' : 'Odtwórz'); } }
+function bindPlayer() {
+  const pb = $('#pvPlay'), mb = $('#pvMute'); if (!pb) return;
+  if (ytKick) { clearInterval(ytKick); ytKick = null; }
+  ytPlayer = null;
+  pb.onclick = () => {
+    pvUserPaused = !pvUserPaused;
+    if (ytPlayer) { if (pvUserPaused) ytPlayer.pauseVideo(); else ytPlayer.playVideo(); }
+    setPlayIcon(!pvUserPaused);
+  };
+  mb.onclick = () => {
+    pvMuted = !pvMuted;
+    if (ytPlayer) { if (pvMuted) ytPlayer.mute(); else { ytPlayer.unMute(); ytPlayer.setVolume(100); } }
+    mb.innerHTML = pvMuted ? window.__ic.off : window.__ic.on; mb.setAttribute('aria-label', pvMuted ? 'Włącz dźwięk' : 'Wycisz');
+  };
+  if (!$('#ytp')) return;
+  loadYTApi().then(() => {
+    if (!$('#ytp')) return;
+    ytPlayer = new YT.Player('ytp', {events: {
+      onReady: e => { e.target.mute(); if (!pvUserPaused) e.target.playVideo(); },
+      onStateChange: e => {
+        const playing = e.data === 1 || e.data === 3;
+        const w = $('#pvWait'); if (w) w.style.display = e.data === 1 ? 'none' : '';
+        if (e.data === 1 || e.data === 2) setPlayIcon(e.data === 1);
+      }
+    }});
+    // obraz z podglądu potrafi pojawić się z opóźnieniem – ponawiamy start, dopóki nie gra
+    ytKick = setInterval(() => {
+      if (!$('#ytp')) { clearInterval(ytKick); ytKick = null; return; }
+      try { const st = ytPlayer && ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1; if (!pvUserPaused && st !== 1 && st !== 3) { ytPlayer.mute && pvMuted && ytPlayer.mute(); ytPlayer.playVideo(); } } catch (e) {}
+    }, 3000);
+  });
+}
+
+let pvKey = '';
+function renderControl() {
+  const cid = S.active_channel;
+  const items = S.items.filter(i => i.broadcast && cid);
+  if (!items.length) { $('#main').innerHTML = `<div class="notice n-info">Brak okien transmisji na tym kanale. Utwórz je w zakładce Agenda.</div>`; pvKey = ''; return; }
+  let lastDay = '';
+  const list = items.map(i => {
+    const life = (ctl && ctl.key === i.key) ? ctl.broadcast.life : i.broadcast.life;
+    const day = i.date !== lastDay ? `<div class="muted small" style="margin:8px 4px 2px;font-weight:600">${fmtDate(i.date)}</div>` : ''; lastDay = i.date;
+    return day + `<button class="${i.key === sel ? 'sel' : ''}" data-sel="${esc(i.key)}"><span class="mono muted">${esc(i.start || '')}</span><span style="flex:1;font-weight:600">${esc(i.title)}</span>${lifePill(life)}</button>`;
+  }).join('');
+  const it = items.find(i => i.key === sel);
+  let root = $('#ctlRoot');
+  if (!root || root.dataset.root !== String(sel)) {
+    $('#main').innerHTML = `<div class="ctl" id="ctlRoot" data-root="${esc(sel)}"><aside class="list card" style="padding:12px" id="ctlList"></aside><section class="panel" id="ctlPanel"></section></div>`;
+    pvKey = '';
+    if (it) $('#ctlPanel').innerHTML = `
+      <div class="card" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px" id="ctlHead"></div>
+      <div id="ctlNote" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row" style="align-items:stretch;gap:16px">
+        <div style="flex:1 1 440px;display:flex;flex-direction:column;gap:6px"><div class="pv" id="pv"></div><div class="muted small">Podgląd z YouTube (strumień kontrolny) – to, co faktycznie dociera z vMix.</div></div>
+        <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:12px" id="ctlBtns"></div>
+      </div>
+      <div class="tiles" id="ctlTiles"></div>
+      <div class="row" style="align-items:stretch" id="ctlBottom"></div>`;
+    else $('#ctlPanel').innerHTML = '<div class="notice n-info">Wybierz transmisję z listy.</div>';
+  }
+  $('#ctlList').innerHTML = list;
+  document.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => {
+    const l = ctl && ctl.broadcast.life;
+    if (ctl && ctl.key !== b.dataset.sel && ['live','liveStarting'].includes(l) && !confirm('Bieżąca transmisja jest NA ŻYWO. Przełączyć widok? (transmisja dalej trwa)')) return;
+    sel = b.dataset.sel; ctl = null; stopPoll(); renderControl(); fetchCtl();
+  });
+  if (!it) return;
+  const c = ctl && ctl.key === sel ? ctl : null;
+  const life = c ? c.broadcast.life : it.broadcast.life;
+  const sig = c ? c.stream.status === 'active' : false;
+  const live = ['live','liveStarting'].includes(life);
+  const pvOn = !!(c && sig && ['testing','live','liveStarting'].includes(life));
+  const issues = c ? c.stream.issues : [];
+  const anotherLive = S.items.some(x => x.key !== sel && x.broadcast && ['live','liveStarting','testing'].includes(x.broadcast.life));
+
+  $('#ctlHead').innerHTML = `<img class="thumb" style="width:112px;height:63px" src="/api/thumb/${encodeURIComponent(it.key)}?file=${encodeURIComponent(it.thumb_file || '')}" alt="">
+    <div style="flex:1 1 260px"><div class="muted small">${fmtDate(it.date)} · ${esc(it.start || '')}${it.end ? '–' + esc(it.end) : ''} · ${esc(it.room || '')}</div><h1 style="font-size:20px;margin:2px 0 0">${esc(it.title)}</h1></div>
+    ${c ? `<div class="row small"><a href="${esc(c.studio_url)}" target="_blank">YouTube Studio ↗</a><a href="${esc(c.watch_url)}" target="_blank">Strona transmisji ↗</a></div>` : ''}`;
+  $('#ctlNote').innerHTML = (c && c.note ? `<div class="notice n-warn">${esc(c.note)}</div>` : '') +
+    (anotherLive && !c?.preview_requested && !live && life !== 'complete' ? `<div class="notice n-warn">Inna transmisja jest w podglądzie lub na żywo na tym samym kluczu. Zatrzymaj ją, zanim uruchomisz podgląd tej.</div>` : '');
+
+  const newKey = [life, sig, c?.preview_requested, pvOn ? c.broadcast.embed : ''].join('|');
+  if (newKey !== pvKey) {
+    pvKey = newKey;
+    const pv = $('#pv');
+    pv.style.borderColor = live && pvOn ? '#D93036' : pvOn ? '#F5A524' : '#2A303B';
+    const msg = life === 'complete' ? 'Transmisja zakończona' : !c ? 'Wczytuję…' : (c.preview_requested && !sig) ? 'Czekam na obraz z vMix… (włącz Stream w vMix)' : life === 'testStarting' ? 'YouTube uruchamia podgląd…' : (c.preview_requested || live) ? 'Czekam na podgląd…' : 'Kliknij „Uruchom podgląd”, aby sprawdzić sygnał z vMix';
+    pv.innerHTML = (pvOn ? `<span class="pvlabel" style="background:${live ? '#D93036' : '#8A5A0B'}">${live ? '● NA ŻYWO' : 'PODGLĄD · widzisz tylko Ty'}</span>` : '') +
+      `<div id="pvInner" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:${pvOn && c.broadcast.embed ? 0 : 20}px">${pvOn && c.broadcast.embed ? playerHtml(c.broadcast) : (pvOn ? 'Podgląd aktywny' : esc(msg))}</div>`;
+    bindPlayer();
+  }
+  const pvReady = ['created','ready'].includes(life);
+  $('#ctlBtns').innerHTML = `
+    <button class="b ${pvReady && !c?.preview_requested ? 'p' : ''}" id="pvBtn" style="min-height:52px;font-size:16px" ${pvReady && !c?.preview_requested ? '' : 'disabled'}>${pvReady ? (c?.preview_requested ? 'Podgląd uruchomiony – czekam…' : '1 · Uruchom podgląd') : life === 'complete' ? 'Podgląd niedostępny' : 'Podgląd uruchomiony ✓'}</button>
+    <button class="start ${c?.can_start ? 'on' : ''}" id="startBtn" ${c?.can_start ? '' : 'disabled'}>
+      ${c?.can_start ? '▶ 2 · START TRANSMISJI' : live ? '● NA ŻYWO' : life === 'complete' ? 'Zakończona' : 'START zablokowany'}
+      <div style="font-size:13px;font-weight:500">${c?.can_start ? 'Jest podgląd – możesz startować' : live || life === 'complete' ? '' : 'Odblokuje się, gdy pojawi się podgląd z vMix'}</div>
+    </button>
+    <button class="stop ${c?.can_stop ? 'on' : ''}" id="stopBtn" ${c?.can_stop ? '' : 'disabled'}>■ STOP – zakończ transmisję</button>
+    <button class="b" id="refreshBtn">Odśwież stan</button>`;
+  $('#ctlTiles').innerHTML = `
+    <div class="tile"><div class="k">Sygnał z vMix</div><div class="v" style="color:${sig ? '#3DD68C' : '#F5B84A'}">${c ? (sig ? 'Odbierany' : 'Brak') : '—'}</div></div>
+    <div class="tile"><div class="k">Jakość wg YouTube (info)</div><div class="v" style="color:${{good:'#3DD68C',ok:'#F5B84A',bad:'#FF8A8E'}[c?.stream.health] || '#A3ACBA'}">${esc(c && sig ? c.stream.health_pl : '—')}</div></div>
+    <div class="tile"><div class="k">Podgląd (warunek startu)</div><div class="v" style="color:${pvOn ? '#3DD68C' : '#A3ACBA'}">${pvOn ? 'Jest' : 'Brak'}</div></div>
+    <div class="tile"><div class="k">Status transmisji</div><div class="v">${lifePill(life)}</div></div>`;
+  $('#ctlBottom').innerHTML = `
+    <div class="tile" style="flex:1 1 360px"><div class="k" style="margin-bottom:6px">Uwagi YouTube o jakości – nie blokują startu</div>${issues.length && sig ? issues.map(x => `<div style="color:${x.severity === 'error' ? '#FF8A8E' : '#F5B84A'};margin-bottom:4px">${esc(x.description || x.reason)}</div>`).join('') : `<div class="muted">${sig ? 'Brak uwag.' : 'Pojawią się, gdy będzie sygnał.'}</div>`}</div>
+    <div class="tile" style="flex:1 1 360px"><div class="k" style="margin-bottom:6px">Dziennik</div>${S.log.slice(0, 6).map(l => `<div class="logline">${esc(l.t)}  ${esc(l.m)}</div>`).join('') || '<div class="muted">—</div>'}</div>`;
+  $('#pvBtn').onclick = () => fetchCtl('preview');
+  $('#refreshBtn').onclick = async () => { await load(); fetchCtl(); };
+  $('#startBtn').onclick = async () => { if (!confirm(`Rozpocząć transmisję NA ŻYWO?\n\n${it.title}`)) return; await fetchCtl('start'); await load(); };
+  $('#stopBtn').onclick = async () => { if (!confirm(`Zakończyć transmisję?\n\n${it.title}\n\nZakończonej transmisji nie da się wznowić. vMix może dalej nadawać – sygnał trafi do następnej transmisji, dla której uruchomisz podgląd.`)) return; await fetchCtl('stop'); await load(); };
+}
+
+load().then(() => { if (tab === 'conn') loadStream(); }).catch(e => toast(e.message, 'err', 20000));
+</script>
+</body>
+</html>
